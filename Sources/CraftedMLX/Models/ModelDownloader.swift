@@ -1,4 +1,4 @@
-//  WHAT: Downloads one of Crafted's two models into the shared home, at the commit the catalog pins, without
+//  WHAT: Downloads a catalog model (Inkling 2 Mini) into the shared home, at the commit the catalog pins, without
 //        loading it.
 //  IN:   A ModelSpec (repository and pinned revision); FrigateBridge's HubDownloader.
 //  OUT:  ModelService's Download reducer.

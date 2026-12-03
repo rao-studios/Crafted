@@ -1,10 +1,12 @@
 // swift-tools-version: 6.1
-// WHAT: Crafted, one SwiftPM package. A person drops a folder; two on-device models prepare a Craft agent (a Swift
-//       package on Granite's `granite-agent/1`) they download as a zip, ready to push for the Craft Agent Store.
+// WHAT: Crafted, one SwiftPM package. A person drops a folder; an on-device model, Inkling 2 Mini, prepares a Craft
+//       agent (a Swift package on Granite's `granite-agent/1`) they download as a zip, ready to push for the Craft Agent
+//       Store.
 // OUT:  Targets by layer:
-//       CraftedCore      the vocabulary: roles, the two models, naming, the listing and its rules, generations on
-//                        disk, export. No dependencies.
-//       CraftedMLX       the only target that names Frigate: the model home, download, and the one-resident runtime.
+//       CraftedCore      the vocabulary: roles, the model, naming, the listing and its rules, generations on disk,
+//                        export. No dependencies.
+//       CraftedMLX       the only target that names Frigate: the model home, download, and the runtime (Inkling's
+//                        answers and its own vision tower).
 //       CraftedForge     the pipeline: folder in, package out. No UI, no MLX, no Granite: it talks to a model and a
 //                        toolchain through seams, so every stage runs on scripted stand-ins in tests.
 //       CraftedToolchain the live toolchain seam: swift build / test, and Granite's installer for the real install gate.
@@ -91,6 +93,7 @@ let package = Package(
         ),
         .testTarget(name: "CraftedCoreTests", dependencies: ["CraftedCore"], swiftSettings: swift5),
         .testTarget(name: "CraftedForgeTests", dependencies: ["CraftedForge", "CraftedCore"], swiftSettings: swift5),
-        .testTarget(name: "CraftedRuntimeTests", dependencies: ["CraftedRuntime", "CraftedForge", "CraftedCore"], swiftSettings: swift5),
+        .testTarget(name: "CraftedRuntimeTests", dependencies: ["CraftedRuntime", "CraftedMLX", "CraftedForge", "CraftedCore"],
+                    swiftSettings: swift5),
     ]
 )

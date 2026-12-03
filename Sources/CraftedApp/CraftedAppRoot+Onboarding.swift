@@ -3,7 +3,7 @@ import CraftedCore
 import CraftedRuntime
 import Foundation
 
-/// The onboarding gate: Crafted is not functional until both models are on disk and the person has said whether they
+/// The onboarding gate: Crafted is not functional until its model is on disk and the person has said whether they
 /// are a designer or an engineer. Until then the onboarding window is the app: the Workshop waits, and a folder
 /// dropped on the Dock meanwhile is held and proposed once it is done.
 ///
@@ -26,8 +26,7 @@ extension CraftedAppRoot {
     func readiness() async -> ModelReadiness {
         await waitForPreferences()
         _ = await models.refresh()
-        return ModelReadiness.evaluate(vision: models.state.visionReady, coder: models.state.coderReady,
-                                       role: preferences.state.role)
+        return ModelReadiness.evaluate(model: models.state.isReady, role: preferences.state.role)
     }
 
     /// Every way into the Workshop asks first: true means not yet. The onboarding window comes forward when it is up.

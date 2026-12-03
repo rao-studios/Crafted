@@ -1,7 +1,7 @@
 import CraftedCore
 import Foundation
 
-/// One of the two models, as its card shows it: on disk or not, where, at which commit, and how much it takes.
+/// A catalog model, as its card shows it: on disk or not, where, at which commit, and how much it takes.
 public struct ModelStatus: Equatable, Sendable, Identifiable {
     public var kind: ModelKind
     public var installed: Bool

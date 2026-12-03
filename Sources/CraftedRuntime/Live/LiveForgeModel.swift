@@ -1,10 +1,9 @@
-//  WHAT: The forge's model seam over the on-device runtime: the coder and the vision model, one resident at a time.
+//  WHAT: The forge's model seam over the on-device runtime: Inkling 2 Mini, serving both roles.
 //  IN:   MLXModelRuntime (CraftedMLX), the only place Frigate is named.
 //  OUT:  The Forge, when CRAFTED_MODELS is not `scripted` (CraftedRuntimeRoot.forgeModel).
-//  PIN:  ROLES ARE MODELS. `coder` is Qwen3-Coder-Next, `vision` is Ministral 3; `prepare` swaps, letting the other go
-//        first, and `release` frees whatever is resident so the weights really leave memory.
-//  PIN:  NOT EXERCISED IN THIS PASS. The GPU is in use elsewhere; the app runs on ScriptedModel until the follow-up's
-//        live suite (CRAFTED_MLX_LIVE=1).
+//  PIN:  BOTH ROLES ARE ONE MODEL. `coder` asks Inkling in text; `vision` shows it a picture, which it reads with the
+//        tower its own checkpoint carries. Once it is loaded, either role is resident: `prepare` loads it the first
+//        time and never again in a run, and `release` frees it so the weights really leave memory.
 
 import CraftedCore
 import CraftedForge
@@ -18,16 +17,12 @@ public struct LiveForgeModel: ForgeModel {
         self.runtime = runtime
     }
 
-    public func resident() async -> ForgeModelRole? {
-        switch await runtime.residentKind() {
-        case .coder?: return .coder
-        case .vision?: return .vision
-        case nil: return nil
-        }
+    public func isResident(_ role: ForgeModelRole) async -> Bool {
+        await runtime.isResident()
     }
 
     public func prepare(_ role: ForgeModelRole) async throws {
-        try await runtime.load(role.kind)
+        try await runtime.load()
     }
 
     public func release() async {
@@ -35,8 +30,7 @@ public struct LiveForgeModel: ForgeModel {
     }
 
     public func text(_ role: ForgeModelRole, _ prompt: ModelPrompt, _ budget: ModelBudget) async throws -> ModelReply {
-        let reply = try await runtime.text(role.kind, Self.ask(prompt, budget))
-        return Self.reply(reply)
+        Self.reply(try await runtime.text(Self.ask(prompt, budget)))
     }
 
     public func look(_ prompt: ModelPrompt, image: ModelImage, _ budget: ModelBudget) async throws -> ModelReply {

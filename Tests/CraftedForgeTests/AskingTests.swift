@@ -45,8 +45,10 @@ final class AskingTests: XCTestCase {
         await model.bind(source: URL(fileURLWithPath: "/somewhere/demo"))
         let reply = try await model.text(.vision, prompt("any"), .card)
         XCTAssertEqual(reply.text, "hi")
-        let resident = await model.resident()
-        XCTAssertEqual(resident, .vision)
+        let vision = await model.isResident(.vision)
+        let coder = await model.isResident(.coder)
+        XCTAssertTrue(vision)
+        XCTAssertFalse(coder)
     }
 
     func testStructuredAskRepairsABadFirstReply() async throws {

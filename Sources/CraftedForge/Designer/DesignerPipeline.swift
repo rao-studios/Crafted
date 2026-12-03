@@ -9,7 +9,8 @@
 //
 //  IN:   ForgeContext (the folder, the models, the toolchain, the person).
 //  OUT:  PipelineOutcome (the listing, the gates); `assemble` makes the package again from the run's artefacts.
-//  PIN:  ONE RESIDENT, VISION FIRST. Every look is asked before any coder ask, so a run swaps models once.
+//  PIN:  LOOKS FIRST. Every look is asked before any coder ask. One model serves both now (Inkling 2 Mini, its own
+//        tower reading the pieces), so nothing is swapped, and the looks still finish before the writing starts.
 //  PIN:  RIGHTS AFTER LOOKS. The mark question is asked once the looks have said which logos are a client's, so a
 //        client's logo is never offered as the designer's mark.
 //  PIN:  NEVER SHIPS A SAMPLE. The package carries style.json, cleared faces, the designer's confirmed mark and motifs

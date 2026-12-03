@@ -1,8 +1,9 @@
 //  WHAT: The model seam: what the forge asks of an on-device model, and nothing about how it runs. The live side
-//        (CraftedRuntime over CraftedMLX) keeps one model resident and swaps on `prepare`; ScriptedModel answers
-//        from a fixture's script; tests answer from closures.
-//  PIN:  ONE RESIDENT. Pipelines batch every image before any coder call and say which role they need with
-//        `prepare`, so a designer run swaps once and an engineer run never.
+//        (CraftedRuntime over CraftedMLX) serves both roles with one model, Inkling 2 Mini, loaded on the first
+//        `prepare`; ScriptedModel answers from a fixture's script; tests answer from closures.
+//  PIN:  ROLES SAY WHAT IS ASKED, NOT WHICH WEIGHTS. A pipeline says which role it needs with `prepare`, and asks
+//        `isResident` first, so a model that serves both roles is loaded once and a role change loads nothing.
+//        Pipelines still ask every picture before any coder call.
 //  PIN:  TEXT IN, TEXT OUT. Structured answers are the forge's own (StructuredAsk: salvage, schema, grounding,
 //        repair), so a model that cannot constrain its decoding still serves.
 
@@ -13,10 +14,10 @@ public enum ForgeModelRole: String, Codable, Sendable, Equatable {
     case coder
     case vision
 
+    /// The catalog model that serves the role: Inkling 2 Mini for both.
     public var kind: ModelKind {
         switch self {
-        case .coder: return .coder
-        case .vision: return .vision
+        case .coder, .vision: return .inkling
         }
     }
 }
@@ -55,7 +56,9 @@ public struct ModelBudget: Codable, Sendable, Equatable {
     public static let interpret = ModelBudget(maxTokens: 2500, temperature: 0.6, seconds: 600)
     public static let unit = ModelBudget(maxTokens: 2500, temperature: 0.2, seconds: 600)
     public static let repair = ModelBudget(maxTokens: 2500, temperature: 0.1, seconds: 600)
-    public static let look = ModelBudget(maxTokens: 700, temperature: 0.1, seconds: 180)
+    /// Inkling answered swiss-mono's card in 597 tokens; its flyer ran past 700 three times before "marks", near the
+    /// schema's end (2026-12-03). Its tower's read stops at the tokens, not at the seconds.
+    public static let look = ModelBudget(maxTokens: 1400, temperature: 0.1, seconds: 300)
     public static let words = ModelBudget(maxTokens: 600, temperature: 0.3, seconds: 180)
 }
 
@@ -85,16 +88,16 @@ public struct ModelReply: Sendable, Equatable {
 }
 
 public protocol ForgeModel: Sendable {
-    /// Which role is resident now, if any.
-    func resident() async -> ForgeModelRole?
-    /// Makes `role` resident, unloading the other first. Slow the first time (tens of seconds).
+    /// Whether `role` can be asked now without a load.
+    func isResident(_ role: ForgeModelRole) async -> Bool
+    /// Makes `role` resident, loading what it needs. Slow the first time (tens of seconds).
     func prepare(_ role: ForgeModelRole) async throws
     /// Frees whatever is resident.
     func release() async
     /// The run's folder, before its first ask: the scripted model picks its script by it. Live models ignore it.
     func bind(source: URL) async
     func text(_ role: ForgeModelRole, _ prompt: ModelPrompt, _ budget: ModelBudget) async throws -> ModelReply
-    /// One picture per turn (Mistral 3 takes no more).
+    /// One picture per ask (Inkling's tower reads one).
     func look(_ prompt: ModelPrompt, image: ModelImage, _ budget: ModelBudget) async throws -> ModelReply
 }
 

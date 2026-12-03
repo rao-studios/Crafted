@@ -8,11 +8,11 @@ struct WelcomeStep: View {
         VStack(spacing: .layer4) {
             CraftedMark(size: 96, animated: false)
             Text("Welcome to Crafted").craftType(.pageTitle).foregroundStyle(Color.craftInk)
-            Text("Drop a folder, and Crafted makes it into an agent for Craft: a designer's work becomes an agent that draws in their style; an engineer's project becomes an agent that does what the project does. Two models do it, here on this Mac. Nothing you drop leaves it.")
+            Text("Drop a folder, and Crafted makes it into an agent for Craft: a designer's work becomes an agent that draws in their style; an engineer's project becomes an agent that does what the project does. One model does it, here on this Mac. Nothing you drop leaves it.")
                 .craftType(.body).foregroundStyle(Color.craftInkSoft)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Next: the two models. If Craft already downloaded them, they are found where they are.")
+            Text("Next: the model. If Craft or Adverb already downloaded it, it is found where it is.")
                 .craftType(.caption).foregroundStyle(Color.craftInkDim)
         }
         .frame(maxWidth: CraftLayout.settingsMeasure)
@@ -21,27 +21,22 @@ struct WelcomeStep: View {
     }
 }
 
-/// Both models, their cards, Download both, and this Mac's line.
+/// The model, its card (Download there), and this Mac's line.
 struct ModelsStep: View {
     let catalog: ModelService.Center.State
     let machine: DeviceProfile?
-    @Environment(\.graniteBubble) private var bubble
 
     var body: some View {
         VStack(alignment: .leading, spacing: .layer4) {
             VStack(alignment: .leading, spacing: .layer1) {
-                Text("Two models").craftType(.pageTitle).foregroundStyle(Color.craftInk)
-                Text("A vision model reads a designer's pieces; a coding model walks a project and writes the agent. One is in memory at a time. They live in ~/.rao/models, the folder every Rao app shares.")
+                Text("One model").craftType(.pageTitle).foregroundStyle(Color.craftInk)
+                Text("\(ModelCatalog.inkling2Mini.name) does all of it: it looks at a designer's pieces with its own vision tower, walks a project and writes the agent. It loads once for a whole run, and lives in ~/.rao/models, the folder every Rao app shares.")
                     .craftType(.label).foregroundStyle(Color.craftInkDim).fixedSize(horizontal: false, vertical: true)
             }
             MachineLine(machine: machine, fit: catalog.fit)
-            if catalog.bothReady {
-                Label("Both are on this Mac. Continue.", systemImage: "checkmark.circle.fill")
+            if catalog.isReady {
+                Label("It is on this Mac. Continue.", systemImage: "checkmark.circle.fill")
                     .craftType(.label).foregroundStyle(Color.craftSuccess)
-            } else if catalog.downloading == nil {
-                Button(String(format: "Download both (%.1f GB)", Double(ModelCatalog.totalDownloadBytes) / 1e9)) { downloadBoth() }
-                    .buttonStyle(.craft)
-                    .disabled(catalog.fit.map { fit in ModelCatalog.all.contains { fit.memoryShortfall(for: $0, allowLow: Self.allowLow) != nil } } ?? false)
             }
             ModelCards(catalog: catalog)
             if let problem = catalog.problem {
@@ -52,10 +47,6 @@ struct ModelsStep: View {
                 .craftType(.caption).foregroundStyle(Color.craftInkDim)
         }
     }
-
-    static var allowLow: Bool { ProcessInfo.processInfo.environment["CRAFTED_ALLOW_LOW_MEMORY"] == "1" }
-
-    private func downloadBoth() { bubble(.modelsStepDownloadBoth) }
 }
 
 /// Designer or engineer: what a dropped folder becomes. Settings › General changes it later.
@@ -129,6 +120,5 @@ struct DoneStep: View {
 }
 
 extension GraniteBubble.Name {
-    static let modelsStepDownloadBoth: Self = "ModelsStep.downloadBoth"
     static let roleStepChoose: Self = "RoleRow.choose"
 }

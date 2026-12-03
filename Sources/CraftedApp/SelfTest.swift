@@ -49,7 +49,7 @@ enum SelfTest {
         guard let role = role(for: fixture, environment) else {
             return fail("say which role: the path has no design/ or projects/ in it, and CRAFTED_SELFTEST_ROLE is not set")
         }
-        if !root.runtime.modelChoice.isScripted { say("  warning: CRAFTED_MODELS is not `scripted`: the live models would load") }
+        if !root.runtime.modelChoice.isScripted { say("  warning: CRAFTED_MODELS is not `scripted`: Inkling 2 Mini loads") }
 
         // The person, as the onboarding and Settings would set them.
         await root.waitForPreferences()

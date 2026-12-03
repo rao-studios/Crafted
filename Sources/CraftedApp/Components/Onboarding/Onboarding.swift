@@ -1,8 +1,9 @@
-//  WHAT: Crafted's first run: welcome, both models downloaded (or found where Craft put them), the person's role, then
-//        Crafted opens. Locked until both models are on disk and a role is chosen.
+//  WHAT: Crafted's first run: welcome, the model downloaded (or found where Craft or Adverb put it), the person's role,
+//        then Crafted opens. Locked until the model is on disk and a role is chosen.
 //  IN:   ModelService (what is here, a download's progress), EnvironmentService (this Mac), PreferencesService (role).
-//  OUT:  ModelService (download both, cancel), PreferencesService (role), CraftedAppRoot (Done).
-//  PIN:  Nothing downloads until the person clicks. A copy Craft downloaded is found and the step is already green.
+//  OUT:  ModelService (download, cancel), PreferencesService (role), CraftedAppRoot (Done).
+//  PIN:  Nothing downloads until the person clicks. A copy Craft or Adverb downloaded is found and the step is already
+//        green.
 
 import CraftedCore
 import CraftedRuntime

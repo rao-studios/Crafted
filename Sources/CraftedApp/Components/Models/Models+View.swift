@@ -10,12 +10,6 @@ extension Models {
             SettingsPage(section: .models, accessory: { rescan(catalog) }) {
                 VStack(alignment: .leading, spacing: .layer5) {
                     MachineLine(machine: environment.state.machine, fit: catalog.fit)
-                    if !catalog.bothReady, catalog.downloading == nil {
-                        Button(String(format: "Download both (%.1f GB)", Double(ModelCatalog.totalDownloadBytes) / 1e9)) {
-                            models.downloadAll()
-                        }
-                        .buttonStyle(.craft)
-                    }
                     ModelCards(catalog: catalog)
                 }
             }
@@ -57,7 +51,7 @@ extension Models {
     }
 }
 
-/// Both cards, in catalog order (vision first): what the onboarding's models step shows too.
+/// A card per catalog model (Inkling 2 Mini alone): what the onboarding's models step shows too.
 struct ModelCards: View {
     let catalog: ModelService.Center.State
 
@@ -92,7 +86,7 @@ struct MachineLine: View {
         if let memory = machine?.memoryGB ?? fit?.physicalGB { parts.append("\(memory) GB memory") }
         if let free = fit?.freeDiskBytes { parts.append(String(format: "%.0f GB free", Double(free) / 1e9)) }
         if let memory = machine?.memoryGB ?? fit?.physicalGB, memory < ModelCatalog.minimumMemoryGB {
-            parts.append("the coding model needs \(ModelCatalog.minimumMemoryGB) GB")
+            parts.append("\(ModelCatalog.inkling2Mini.name) needs \(ModelCatalog.minimumMemoryGB) GB")
         }
         return parts.joined(separator: " · ")
     }

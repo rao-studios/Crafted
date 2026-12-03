@@ -1,7 +1,7 @@
 //  WHAT: This Mac, as the onboarding's calibration reads it: the chip, the memory, and how much of it
 //        Metal recommends a GPU workload keep resident.
 //  IN:   sysctl (`machdep.cpu.brand_string`, `hw.memsize`) and the system Metal device.
-//  OUT:  ModelTierRules (which coding models fit), the calibration step's figures.
+//  OUT:  MemoryPlan (whether the model fits, the GPU limits a load sets), the machine line's figures.
 //  PIN:  READ, NOTHING STARTED. Metal is asked for its device's numbers, never for a queue or a
 //        library, and MLX is not touched: opening Craft never touches the GPU.
 

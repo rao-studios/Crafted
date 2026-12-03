@@ -9,8 +9,8 @@ Outputs in argv[1]: hero.png (1200x630 at 2x: 2400x1260); how.png, mac.png and t
 
 What the hero draws follows the app: two folders come in from the left, a designer's work (its palette showing)
 and an engineer's project (its code showing), each on its own thread, brass and blue. Both pass through the eye
-of one needle, the two models on this Mac, and the needle stitches them into one tile on the right: the agent,
-ringed with the app icon's French knots, ready for the Craft Agent Store.
+of one needle, the one model on this Mac (Inkling 2 Mini, which looks and codes), and the needle stitches them into
+one tile on the right: the agent, ringed with the app icon's French knots, ready for the Craft Agent Store.
 """
 
 import math
@@ -192,11 +192,10 @@ html, body {{ width: 1200px; height: 630px; }}
 {threads}{designer}{engineer}{tile}{stitch}{needle(EYE_X, EYE_Y, NEEDLE_LENGTH, NEEDLE_ANGLE)}</svg>
 <div class="lab" style="left:{dx + FOLDER_W + 22}px; top:{dy - 12}px"><b>a designer's work</b></div>
 <div class="lab" style="left:{ex + FOLDER_W + 22}px; top:{ey - 14}px"><b>an engineer&#39;s project</b></div>
-<div class="lab" style="left:{EYE_X - 112}px; top:{EYE_Y - 56}px"><b>two models</b> <span class="small">on this Mac</span></div>
+<div class="lab" style="left:{EYE_X - 112}px; top:{EYE_Y - 56}px"><b>one model</b> <span class="small">on this Mac</span></div>
 <div class="lab agent" style="left:{left - 90}px; top:{top - 58}px; width:{side + 90}px"><b>an agent</b><br><span class="small">for the Craft Agent Store</span></div>
 <div class="legend">
-  <span><i class="needle"></i><b>vision</b> · Ministral 3 8B</span>
-  <span><i class="needle"></i><b>coder</b> · Qwen3-Coder-Next</span>
+  <span><i class="needle"></i><b>Inkling 2 Mini</b> · looks and codes</span>
   <span><i class="dot" style="background:{BRASS}"></i><b>designer</b> · style agent</span>
   <span><i class="dot" style="background:{BLUE}"></i><b>engineer</b> · ported agent</span>
 </div>
@@ -224,14 +223,14 @@ def how(browser):
     designer = [
         ("Your folder", ["pieces, PDFs, SVG, fonts,", "CSS and design tokens"], ["drop"]),
         ("Measure", ["palette in OKLab, type,", "margins, marks: by code"], ["no model"]),
-        ("Look", ["one piece at a time:", "layout, hierarchy, motifs"], ["vision"]),
-        ("Synthesise", ["one design system,", "measured facts win"], ["coder", "style.json"]),
+        ("Look", ["one piece at a time:", "layout, hierarchy, motifs"], ["inkling", "its own tower"]),
+        ("Synthesise", ["one design system,", "measured facts win"], ["inkling", "style.json"]),
     ]
     engineer = [
         ("Your project", ["any language: every file,", "secrets never read"], ["drop"]),
-        ("Walk", ["a card per file, every claim", "cited to its lines"], ["coder"]),
+        ("Walk", ["a card per file, every claim", "cited to its lines"], ["inkling"]),
         ("Use cases", ["entry, rule, data, effect,", "intent; then three agents"], ["you choose"]),
-        ("Port", ["to Swift, unit by unit:", "compile, test, repair"], ["coder", "swift build"]),
+        ("Port", ["to Swift, unit by unit:", "compile, test, repair"], ["inkling", "swift build"]),
     ]
     cards = ""
     wires = ""
@@ -260,8 +259,8 @@ def how(browser):
              f'<div class="step"><b>zip</b> a repo, ready to push</div>'
              f'<div><span class="chip">credits the designer</span><span class="chip">PNG · PDF · data · hand-off</span></div></div>')
     models = (f'<div class="card" style="left:70px; top:870px; width:1464px; height:52px; padding:12px 18px; border-color:{BRASS}44; background:{BRASS}0a">'
-              f'<span class="model"><b>Ministral 3 8B</b> vision · 10.4 GB</span><span class="model"><b>Qwen3-Coder-Next 48B</b> coder · 27.5 GB</span>'
-              f'<span class="model">one in memory at a time · shared with Craft in <span class="mono">~/.rao/models</span> · nothing leaves this Mac until you push</span></div>')
+              f'<span class="model"><b>Inkling 2 Mini</b> looks and codes · 19.6 GB</span>'
+              f'<span class="model">loaded once for the whole run · shared with Craft and Adverb in <span class="mono">~/.rao/models</span> · nothing leaves this Mac until you push</span></div>')
 
     page = f"""<!doctype html><html><head><meta charset="utf-8"><style>{HEAD_CSS}
 html, body {{ width: {W}px; height: 960px; }}
@@ -337,43 +336,42 @@ def swatch(x, y, colour, dashed=False):
 
 
 def mac(browser):
-    """The hardware: what one run holds at its peak against a 48 GB Mac, and the Macs Crafted runs on, today and next."""
+    """The hardware: what one run holds at its peak against a 32 GB Mac, and the Macs Crafted runs on, today and next."""
     svg = ""
-    # A run at its peak: one bar, 25 px a GB, against the 48 GB the coder needs today.
-    x0, y0, per, bar = 70, 470, 22, 58
-    segments = [(27.5, BRASS, 1, "the coder's weights", "27.5 GB"),
-                (0.6, BRASS, .55, "its context, at 24,000 tokens", "under 1 GB"),
+    # A run at its peak: one bar, 33 px a GB, against the 32 GB Inkling 2 Mini asks of a Mac.
+    floor = 32
+    x0, y0, per, bar = 70, 470, 33, 58
+    segments = [(19.6, BRASS, 1, "Inkling 2 Mini's weights, its tower among them", "19.6 GB"),
+                (1.0, BRASS, .55, "its context, at 24,000 tokens", "about 1 GB"),
                 (3.0, CLAY, .85, "a swift build beside it", "about 3 GB"),
                 (8.0, GREY, .32, "macOS and your other apps", "about 8 GB")]
-    svg += f'<rect x="{x0}" y="{y0}" width="{48 * per}" height="{bar}" rx="8" fill="rgba(255,255,255,.025)" stroke="{GREY}" stroke-opacity=".28" stroke-dasharray="5 4"/>'
+    svg += f'<rect x="{x0}" y="{y0}" width="{floor * per}" height="{bar}" rx="8" fill="rgba(255,255,255,.025)" stroke="{GREY}" stroke-opacity=".28" stroke-dasharray="5 4"/>'
     at = 0.0
     for gb, colour, opacity, _, _ in segments:
         svg += f'<rect x="{x0 + at * per:.1f}" y="{y0}" width="{gb * per:.1f}" height="{bar}" fill="{colour}" fill-opacity="{opacity}"/>'
         at += gb
     svg += f'<rect x="{x0}" y="{y0}" width="{at * per:.1f}" height="{bar}" rx="8" fill="none" stroke="#000" stroke-opacity=".001"/>'
-    for gb in range(0, 49, 8):
+    for gb in range(0, floor + 1, 8):
         x = x0 + gb * per
         svg += f'<line x1="{x}" y1="{y0 + bar + 6}" x2="{x}" y2="{y0 + bar + 14}" stroke="{GREY}" stroke-opacity=".45"/>'
-        svg += num(x, y0 + bar + 34, f"{gb} GB" if gb == 48 else str(gb))
-    # The total, bracketed above the bar, and the room left.
+        svg += num(x, y0 + bar + 34, f"{gb} GB" if gb == floor else str(gb))
+    # The total, bracketed above the bar: on a 32 GB Mac, little is left while the agent builds.
     svg += (f'<path d="M{x0},{y0 - 12} L{x0},{y0 - 20} L{x0 + at * per:.1f},{y0 - 20} L{x0 + at * per:.1f},{y0 - 12}" fill="none" stroke="{GREY}" stroke-opacity=".5"/>'
-            + label(x0, y0 - 32, "at the peak, of a 48 GB Mac", 20, bold="about 40 GB"))
-    spare = x0 + at * per
-    svg += label(spare + (48 * per - at * per) / 2, y0 + bar / 2 + 7, "~8 GB spare", 17, "#8b8a84", "middle")
+            + label(x0, y0 - 32, f"at the peak, of a {floor} GB Mac: little to spare while the agent builds", 20, bold=f"about {at:.1f} GB"))
     # The legend, to the right of the bar.
-    lx, ly = x0 + 48 * per + 44, y0 - 14
+    lx, ly = x0 + floor * per + 44, y0 - 14
     for i, (gb, colour, opacity, name, size) in enumerate(segments):
         y = ly + i * 30
         svg += f'<rect x="{lx}" y="{y - 12}" width="16" height="16" rx="3" fill="{colour}" fill-opacity="{opacity}"/>'
         svg += label(lx + 26, y + 2, name, 16, "#8b8a84", bold=size)
 
-    # The Macs: each one's memory as a bar at 15 px a GB, the coder it runs inside it.
+    # The Macs: each one's memory as a bar at 12 px a GB, the model inside it.
     top, step, per2, bx = 730, 64, 12, 190
-    rows = [(16, "planned", "Qwen2.5-Coder 7B", 4.3, "and a smaller vision model"),
-            (24, "planned", "Qwen2.5-Coder 14B", 8.3, ""),
-            (32, "planned", "Qwen3-Coder 30B", 17.2, ""),
-            (48, "today", "Qwen3-Coder-Next 48B", 27.5, "with little to spare"),
-            (64, "today", "Qwen3-Coder-Next 48B", 27.5, "with room to spare")]
+    rows = [(16, "planned", "a smaller model", None, ""),
+            (24, "planned", "a smaller model", None, ""),
+            (32, "today", "Inkling 2 Mini", 19.6, "with little to spare"),
+            (48, "today", "Inkling 2 Mini", 19.6, "with room to spare"),
+            (64, "today", "Inkling 2 Mini", 19.6, "with plenty of room")]
     for i, (gb, when, model, weights, note) in enumerate(rows):
         y = top + i * step
         today = when == "today"
@@ -381,34 +379,39 @@ def mac(browser):
         dash = "" if today else ' stroke-dasharray="6 5"'
         svg += (f'<rect x="{bx}" y="{y}" width="{gb * per2}" height="38" rx="7" fill="rgba(255,255,255,{.035 if today else .015})" '
                 f'stroke="{GREY}" stroke-opacity="{.35 if today else .25}"{dash}/>')
-        svg += (f'<rect x="{bx + 4}" y="{y + 4}" width="{weights * per2 - 4}" height="30" rx="5" fill="{BRASS}" '
-                f'fill-opacity="{.95 if today else .28}"/>')
+        if weights:
+            svg += (f'<rect x="{bx + 4}" y="{y + 4}" width="{weights * per2 - 4}" height="30" rx="5" fill="{BRASS}" '
+                    f'fill-opacity="{.95 if today else .28}"/>')
         tx = bx + 64 * per2 + 30
         colour = BRASS if today else "#8b8a84"
         svg += f'<text x="{tx}" y="{y + 26}" font-size="15" fill="{colour}" letter-spacing="3">{when.upper()}</text>'
-        svg += label(tx + 96, y + 26, f"· {weights} GB" + (f", {note}" if note else ""), 17, "#8b8a84", bold=model)
-    svg += label(bx, top + 5 * step + 22, "the brass is the coder, inside the Mac's memory: solid today, faint where a smaller coder is planned", 16, "#6f6d67")
+        detail = (f"· {weights} GB" if weights else "") + (f", {note}" if note else "")
+        svg += label(tx + 96, y + 26, detail, 17, "#8b8a84", bold=model)
+    svg += label(bx, top + 5 * step + 22, "the brass is Inkling 2 Mini, inside the Mac's memory: one model for every Mac from 32 GB; a smaller one is planned for less", 16, "#6f6d67")
 
-    page = plate_page("mac", 1100, "RAO STUDIOS · CRAFTED · WHAT YOUR MAC NEEDS", "48 GB, for now",
-                      "two models on your Mac, one in memory at a time",
+    page = plate_page("mac", 1100, "RAO STUDIOS · CRAFTED · WHAT YOUR MAC NEEDS", f"{floor} GB, for now",
+                      "one model on your Mac, loaded once for the whole run",
                       f'<foreignObject></foreignObject>{svg}')
     page = page.replace("<svg ", '<div class="section" style="top:372px">A RUN AT ITS PEAK</div>'
                         '<div class="section" style="top:680px">THE MACS IT RUNS ON</div><svg ', 1)
     shoot(browser, page, os.path.join(OUT, "mac.png"), viewport=(W, 1100), prepare=PLATE_ALIGN)
 
 
+FLOOR = 32    # the memory Crafted asks of a Mac today: Inkling 2 Mini's floor
+
+
 def timeline(x0, y0, width, height, minutes, bands, phases, ticks, title, total):
     """One run: what is in memory (GB, up) as the minutes pass (right), with its phases named beneath."""
-    gb = lambda v: y0 + height - v / 48 * height
+    gb = lambda v: y0 + height - v / FLOOR * height
     mx = lambda m: x0 + m / minutes * width
     svg = label(x0, y0 - 44, title[1], 20, "#8b8a84", bold=title[0])
     svg += label(x0 + width, y0 - 44, "", 22, BRASS, "end", bold=total)
-    for v in (0, 16, 32, 48):
+    for v in range(0, FLOOR + 1, 8):
         y = gb(v)
-        dash = ' stroke-dasharray="6 5"' if v == 48 else ""
-        svg += f'<line x1="{x0}" y1="{y}" x2="{x0 + width}" y2="{y}" stroke="{GREY}" stroke-opacity="{.4 if v in (0, 48) else .1}"{dash}/>'
+        dash = ' stroke-dasharray="6 5"' if v == FLOOR else ""
+        svg += f'<line x1="{x0}" y1="{y}" x2="{x0 + width}" y2="{y}" stroke="{GREY}" stroke-opacity="{.4 if v in (0, FLOOR) else .1}"{dash}/>'
         svg += num(x0 - 14, y + 4, f"{v}", anchor="end")
-    svg += label(x0 + width - 4, gb(48) - 8, "48 GB, the floor today", 15, "#8b8a84", "end")
+    svg += label(x0 + width - 4, gb(FLOOR) - 8, f"{FLOOR} GB, the floor today", 15, "#8b8a84", "end")
     for start, end, low, high, colour, opacity in bands:
         svg += (f'<rect x="{mx(start):.1f}" y="{gb(high):.1f}" width="{mx(end) - mx(start):.1f}" height="{gb(low) - gb(high):.1f}" '
                 f'rx="3" fill="{colour}" fill-opacity="{opacity}"/>')
@@ -429,25 +432,25 @@ def time(browser):
     """Where the time goes in a designer's run and a small engineer's run, and what is in memory meanwhile."""
     legend_y = 384
     legend = ""
-    for i, (colour, opacity, name) in enumerate([(SKY, .9, "the vision model, 10.4 GB"), (BRASS, .95, "the coder, 27.5 GB"),
+    for i, (colour, opacity, name) in enumerate([(BRASS, .95, "Inkling 2 Mini, 19.6 GB, and its context"),
                                                   (CLAY, .9, "a swift build beside it")]):
-        x = 70 + i * 330
+        x = 70 + i * 460
         legend += f'<rect x="{x}" y="{legend_y - 13}" width="16" height="16" rx="3" fill="{colour}" fill-opacity="{opacity}"/>'
         legend += label(x + 26, legend_y + 1, name, 18, "#8b8a84")
     designer = timeline(
-        120, 500, 1340, 210, 20,
-        [(1, 10, 0, 11.2, SKY, .9), (10.5, 20, 0, 29, BRASS, .95), (13.5, 20, 29, 32, CLAY, .9)],
-        [(0, 1, ["read"]), (1, 10, ["measure, then look at one piece at a time,", "about 20 seconds each"]),
-         (10.5, 13.5, ["write the", "design system"]), (13.5, 20, ["build, test and install the agent,", "draw the proofs"])],
-        [0, 1, 10, 13.5, 20], ("A designer's folder", "· 24 pieces looked at"), "about 15–20 min")
-    spikes = [(m, m + 0.45, 29, 32, CLAY, .9) for m in (19.4, 20.5, 21.6, 22.6, 23.7, 24.8, 25.8, 26.9)]
+        120, 500, 1340, 210, 22,
+        [(0.6, 22, 0, 20.6, BRASS, .95), (15, 22, 20.6, 23.6, CLAY, .9)],
+        [(0, 1, ["read"]), (1, 13, ["measure, then look at one piece at a time,", "about 30 seconds each"]),
+         (13, 15, ["write the", "design system"]), (15, 22, ["build, test and install the agent,", "draw the proofs"])],
+        [0, 1, 13, 15, 22], ("A designer's folder", "· 24 pieces looked at"), "about 15–25 min")
+    spikes = [(m, m + 0.5, 20.6, 23.6, CLAY, .9) for m in (24.4, 25.7, 27.0, 28.3, 29.6, 30.9, 32.2, 33.5)]
     engineer = timeline(
-        120, 940, 1340, 210, 34,
-        [(0.6, 34, 0, 29, BRASS, .95)] + spikes + [(28, 34, 29, 32, CLAY, .9)],
-        [(0, 9, ["load, then walk:", "a card per file"]), (9, 14, ["use", "cases"]), (14, 18, ["three agents:", "you choose"]),
-         (18, 28, ["plan, then port: write, build, test,", "one unit at a time"]), (28, 34, ["test, install,", "call each command"])],
-        [0, 9, 14, 18, 28, 34], ("A small project", "· about 10 files"), "about 25–40 min")
-    note = label(70, 1306, "Estimates on an M4 Max with 128 GB, from the coder's measured speed; they will be replaced by measured runs.", 16, "#6f6d67")
+        120, 940, 1340, 210, 41,
+        [(0.6, 41, 0, 20.6, BRASS, .95)] + spikes + [(35, 41, 20.6, 23.6, CLAY, .9)],
+        [(0, 11.5, ["load, then walk:", "a card per file"]), (11.5, 18, ["use", "cases"]), (18, 23, ["three agents:", "you choose"]),
+         (23, 35, ["plan, then port: write, build, test,", "one unit at a time"]), (35, 41, ["test, install,", "call each command"])],
+        [0, 11.5, 18, 23, 35, 41], ("A small project", "· about 10 files"), "about 30–45 min")
+    note = label(70, 1306, "Estimates on an M4 Max with 128 GB, from Inkling 2 Mini's measured speed and a measured run of five pieces.", 16, "#6f6d67")
     page = plate_page("time", 1340, "RAO STUDIOS · CRAFTED · HOW LONG A RUN TAKES", "Where the time goes",
                       "minutes on the way across, the memory in use going up", legend + designer + engineer + note)
     shoot(browser, page, os.path.join(OUT, "time.png"), viewport=(W, 1340), prepare=PLATE_ALIGN)

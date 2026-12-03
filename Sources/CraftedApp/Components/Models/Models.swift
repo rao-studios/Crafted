@@ -1,4 +1,4 @@
-//  WHAT: Settings › Models: Crafted's two models, one ModelCard each, with Download both, and what this Mac can hold.
+//  WHAT: Settings › Models: Crafted's model, Inkling 2 Mini, on one ModelCard, and what this Mac can hold.
 //        Global by design: nothing here is tied to a generation.
 //  IN:   ModelService, through its relay; EnvironmentService's `machine` for this Mac's line.
 //  OUT:  ModelService (download, cancel, remove, refresh).

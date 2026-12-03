@@ -1,4 +1,4 @@
-//  WHAT: Settings: who you are to Crafted and how it looks (General), the two models (Models), and this build (About),
+//  WHAT: Settings: who you are to Crafted and how it looks (General), the model (Models), and this build (About),
 //        in Craft's window and sidebar, with a rule above About.
 //  IN:   EnvironmentService (the page), PreferencesService (General). The Models page is the `Models` component, on its
 //        own relay and clock: a download's progress redraws that page alone.

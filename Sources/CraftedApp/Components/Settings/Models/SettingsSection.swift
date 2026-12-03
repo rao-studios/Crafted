@@ -29,7 +29,7 @@ enum SettingsSection: String, CaseIterable, Identifiable, Sendable {
     var subtitle: String {
         switch self {
         case .general: return "Who you are to Crafted, the name your agents credit, and how it looks."
-        case .models: return "The two models Crafted runs on this Mac, in the folder Craft shares: what is here, and downloads."
+        case .models: return "The model Crafted runs on this Mac, in the folder Craft and Adverb share: whether it is here, and its download."
         case .about: return "This build of Crafted, and where it keeps what it makes."
         }
     }

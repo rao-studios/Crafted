@@ -1,4 +1,4 @@
-//  WHAT: The onboarding's window: locked (no close button) until both models are on disk and a role is chosen.
+//  WHAT: The onboarding's window: locked (no close button) until the model is on disk and a role is chosen.
 //  IN:   CraftedAppRoot's onboarding gate (show, dismiss).
 //  OUT:  The Onboarding component.
 //  PIN:  A window, not a sheet: there is no other window yet. Ordered out at the end, never closed by

@@ -1,13 +1,13 @@
-//  WHAT: Crafted's two models as a service: whether each is on this Mac (read from disk, never kept as a flag), what is
-//        downloading, what this Mac can hold — and the work that changes them: the disk read, downloads one at a time
-//        (vision first), cancel, and remove.
+//  WHAT: Crafted's model as a service: whether it is on this Mac (read from disk, never kept as a flag), what is
+//        downloading, what this Mac can hold — and the work that changes it: the disk read, the download, cancel, and
+//        remove. The catalog holds one model (Inkling 2 Mini); the service keeps a card and a queue per catalog entry,
+//        so another model would need nothing new here.
 //  IN:   CraftedMLX (ModelLocator, ModelDownloader, ModelRemover, MemoryPlan), ModelCatalog.
 //  OUT:  ModelService+Center, Reducers/ModelService.{Set,Refresh,Download,Cancel,Remove}, Ops/ModelOps.
-//  PIN:  THE SHARED HOME. Models live in ~/.rao/models/huggingface (AII_HOME moves it), where Craft keeps them: a copy
-//        Craft downloaded is found and never fetched twice, and a copy removed here is gone for Craft too.
-//  PIN:  ONE DOWNLOAD AT A TIME, IN CATALOG ORDER. "Download both" queues both; the small vision model goes first so its
-//        card turns green early. A request carries an id that `reduce` adopts only when nothing is in flight, so a
-//        second request queues instead of starting a second download (Granite rule 8b).
+//  PIN:  THE SHARED HOME. Models live in ~/.rao/models/huggingface (AII_HOME moves it), where Craft and Adverb keep
+//        them: a copy either downloaded is found and never fetched twice, and a copy removed here is gone for them too.
+//  PIN:  ONE DOWNLOAD AT A TIME, IN CATALOG ORDER. A request carries an id that `reduce` adopts only when nothing is in
+//        flight, so a second request queues instead of starting a second download (Granite rule 8b).
 //  PIN:  "INSTALLED" IS A DISK READ. A cancelled Hub download can return normally, so the end of every download reads
 //        the disk again; only `ModelLocator` says a model is there.
 //  PIN:  NEVER LOADS A MODEL. Loading is MLXModelRuntime's, through the forge; this service only reads and writes disk.
@@ -57,13 +57,10 @@ extension ModelService {
         hop { $0.center.download.send(Download.Meta(id: UUID(), kinds: kinds)) }
     }
 
-    /// Both models, vision first.
-    public func downloadAll() { download(ModelCatalog.all.map(\.kind)) }
-
     /// Stops the download in flight and empties the queue. What was fetched stays, for the next download to resume.
     public func cancelDownload() { hop { $0.center.cancel.send(Cancel.Meta()) } }
 
-    /// Deletes a model's copy from the shared home (Craft's copy too). Answers the bytes freed.
+    /// Deletes a model's copy from the shared home (Craft's and Adverb's copy too). Answers the bytes freed.
     @discardableResult
     public func remove(_ kind: ModelKind) async -> Int64? {
         let ticket = await Self.tickets.open()

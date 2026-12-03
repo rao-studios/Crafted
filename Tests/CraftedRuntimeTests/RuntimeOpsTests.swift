@@ -9,88 +9,97 @@ import Foundation
 import Testing
 
 @Suite struct ModelOpsTests {
-    private func state(vision: Bool = false, coder: Bool = false, physicalGB: Int = 128, free: Int64? = 500_000_000_000) -> ModelService.Center.State {
+    private func state(installed: Bool = false, physicalGB: Int = 128, free: Int64? = 500_000_000_000) -> ModelService.Center.State {
         var state = ModelService.Center.State()
-        state.statuses = [
-            vision ? ModelStatus(kind: .vision, installed: true, path: "/m/v") : .missing(.vision),
-            coder ? ModelStatus(kind: .coder, installed: true, path: "/m/c") : .missing(.coder),
-        ]
+        state.statuses = [installed ? ModelStatus(kind: .inkling, installed: true, path: "/m/i") : .missing(.inkling)]
         state.fit = MachineFit(physicalGB: physicalGB, freeDiskBytes: free)
         return state
     }
 
-    @Test func downloadBothQueuesInCatalogOrderAndStartsVision() {
+    @Test func theCatalogIsOneCard() {
+        let s = ModelService.Center.State()
+        #expect(s.statuses.map(\.kind) == [.inkling])
+        #expect(!s.isReady)
+        #expect(s.status(.inkling).spec == ModelCatalog.inkling2Mini)
+        #expect(s.status(.inkling).remainingBytes == ModelCatalog.inkling2Mini.downloadBytes)
+    }
+
+    @Test func aRequestStartsTheDownload() {
         var s = state()
         let run = UUID()
-        ModelOps.request([.coder, .vision], run: run, allowLowMemory: false, in: &s)
-        #expect(s.downloading == ModelDownload(kind: .vision, fraction: 0))
+        ModelOps.request([.inkling], run: run, allowLowMemory: false, in: &s)
+        #expect(s.downloading == ModelDownload(kind: .inkling, fraction: 0))
         #expect(s.downloadRun == run)
-        #expect(s.queue == [.coder])
-    }
-
-    @Test func aSecondRequestQueuesInsteadOfStarting() {
-        var s = state()
-        let first = UUID()
-        ModelOps.request([.vision], run: first, allowLowMemory: false, in: &s)
-        ModelOps.request([.coder], run: UUID(), allowLowMemory: false, in: &s)
-        #expect(s.downloadRun == first)
-        #expect(s.downloading?.kind == .vision)
-        #expect(s.queue == [.coder])
-    }
-
-    @Test func anInstalledModelIsNeverQueued() {
-        var s = state(vision: true)
-        ModelOps.request([.vision, .coder], run: UUID(), allowLowMemory: false, in: &s)
-        #expect(s.downloading?.kind == .coder)
         #expect(s.queue.isEmpty)
     }
 
-    @Test func aSmallMacIsRefusedTheCoderUnlessAllowed() {
-        var s = state(physicalGB: 32)
-        ModelOps.request([.coder], run: UUID(), allowLowMemory: false, in: &s)
+    @Test func aSecondRequestStartsNothingMore() {
+        var s = state()
+        let first = UUID()
+        ModelOps.request([.inkling], run: first, allowLowMemory: false, in: &s)
+        ModelOps.request([.inkling], run: UUID(), allowLowMemory: false, in: &s)
+        #expect(s.downloadRun == first)
+        #expect(s.downloading?.kind == .inkling)
+        #expect(s.queue.isEmpty, "the model downloading is not queued again")
+    }
+
+    @Test func anInstalledModelIsNeverQueued() {
+        var s = state(installed: true)
+        ModelOps.request([.inkling], run: UUID(), allowLowMemory: false, in: &s)
+        #expect(s.downloading == nil && s.downloadRun == nil && s.queue.isEmpty)
+        #expect(s.isReady)
+    }
+
+    @Test func aSmallMacIsRefusedUnlessAllowed() {
+        var s = state(physicalGB: 24)
+        ModelOps.request([.inkling], run: UUID(), allowLowMemory: false, in: &s)
         #expect(s.downloading == nil)
-        #expect(s.problem?.contains("48 GB") == true)
-        var allowed = state(physicalGB: 32)
-        ModelOps.request([.coder], run: UUID(), allowLowMemory: true, in: &allowed)
-        #expect(allowed.downloading?.kind == .coder)
+        #expect(s.problem?.contains("32 GB") == true)
+        #expect(s.problem?.contains("Inkling 2 Mini") == true)
+        var allowed = state(physicalGB: 24)
+        ModelOps.request([.inkling], run: UUID(), allowLowMemory: true, in: &allowed)
+        #expect(allowed.downloading?.kind == .inkling)
+        var enough = state(physicalGB: 32)
+        ModelOps.request([.inkling], run: UUID(), allowLowMemory: false, in: &enough)
+        #expect(enough.downloading?.kind == .inkling, "a 32 GB Mac is enough")
     }
 
     @Test func aFullDiskIsRefused() {
-        var s = state(free: 1_000_000_000)
-        ModelOps.request([.vision], run: UUID(), allowLowMemory: false, in: &s)
+        var s = state(free: 15_000_000_000)
+        ModelOps.request([.inkling], run: UUID(), allowLowMemory: false, in: &s)
         #expect(s.downloading == nil)
-        #expect(s.problem != nil)
+        #expect(s.problem?.hasPrefix("Inkling 2 Mini: Needs") == true)
     }
 
     @Test func theEndOfAnotherRunIsIgnoredAndTheEndOfThisOneFreesTheSlot() {
         var s = state()
         let run = UUID()
-        ModelOps.request([.vision, .coder], run: run, allowLowMemory: false, in: &s)
+        ModelOps.request([.inkling], run: run, allowLowMemory: false, in: &s)
         ModelOps.apply(.downloadEnded(run: UUID()), to: &s)
         #expect(s.downloading != nil)
         ModelOps.apply(.downloadEnded(run: run), to: &s)
         #expect(s.downloading == nil && s.downloadRun == nil)
-        // The empty request the end sends takes the next one.
-        let next = UUID()
-        ModelOps.request([], run: next, allowLowMemory: false, in: &s)
-        #expect(s.downloading?.kind == .coder && s.downloadRun == next && s.queue.isEmpty)
+        // The empty request the end sends finds nothing queued.
+        ModelOps.request([], run: UUID(), allowLowMemory: false, in: &s)
+        #expect(s.downloading == nil && s.downloadRun == nil)
     }
 
-    @Test func progressOnlyMovesTheModelDownloading() {
+    @Test func progressOnlyMovesADownloadInFlight() {
         var s = state()
-        ModelOps.request([.vision], run: UUID(), allowLowMemory: false, in: &s)
-        ModelOps.apply(.progress(.coder, 0.5), to: &s)
-        #expect(s.downloading?.fraction == 0)
-        ModelOps.apply(.progress(.vision, 0.5), to: &s)
+        ModelOps.apply(.progress(.inkling, 0.5), to: &s)
+        #expect(s.downloading == nil)
+        ModelOps.request([.inkling], run: UUID(), allowLowMemory: false, in: &s)
+        ModelOps.apply(.progress(.inkling, 0.5), to: &s)
         #expect(s.downloading?.fraction == 0.5)
+        ModelOps.apply(.progress(.inkling, 2), to: &s)
+        #expect(s.downloading?.fraction == 1)
     }
 
     @Test func aReadDropsWhatIsNowOnDiskFromTheQueue() {
         var s = state()
-        s.queue = [.coder]
-        ModelOps.apply(.read([ModelStatus(kind: .vision, installed: true), ModelStatus(kind: .coder, installed: true)],
-                             MachineFit(physicalGB: 128, freeDiskBytes: nil)), to: &s)
-        #expect(s.queue.isEmpty && s.bothReady && s.hasRead)
+        s.queue = [.inkling]
+        ModelOps.apply(.read([ModelStatus(kind: .inkling, installed: true)], MachineFit(physicalGB: 128, freeDiskBytes: nil)), to: &s)
+        #expect(s.queue.isEmpty && s.isReady && s.hasRead)
     }
 }
 

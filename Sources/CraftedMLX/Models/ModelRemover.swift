@@ -1,9 +1,10 @@
 //  WHAT: Deletes a model's copy from the shared home and says how much it freed.
-//  IN:   Settings › Models' Remove, after a confirmation that says Craft uses the same copy.
+//  IN:   Settings › Models' Remove, after a confirmation that says Craft and Adverb use the same copy.
 //  OUT:  ModelService's Remove reducer.
 //  PIN:  ONLY FROM THIS HOME'S OWN ROOTS. A copy found through the Rao stack's folder while AII_HOME points elsewhere
 //        is not Crafted's to delete; the remover refuses it rather than reach outside.
-//  PIN:  THE COPY IS SHARED. Removing it removes Craft's copy too: the page's dialog says so before anything is deleted.
+//  PIN:  THE COPY IS SHARED. Removing it removes Craft's and Adverb's copy too: the page's dialog says so before anything
+//        is deleted.
 
 import CraftedCore
 import Foundation

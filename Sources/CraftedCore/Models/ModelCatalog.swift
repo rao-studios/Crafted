@@ -1,58 +1,50 @@
-//  WHAT: The two models Crafted runs, spelled once. The vision model reads a designer's pieces; the coder walks a
-//        project and writes the port. Only one is resident at a time: vision work is batched before coder work.
-//  PIN:  FIXED, AND EASY TO GROW. A third model, or a smaller coder for a smaller Mac, is one more spec here and a
-//        case in `ModelKind`; nothing else names a repository.
-//  PIN:  Pins and sizes from the Hub API (2026-11-10), the same commits Craft and Sewn pin, so a copy either app
-//        downloaded is found on disk and never fetched twice (the model home is shared, ~/.rao/models).
+//  WHAT: The model Crafted runs, spelled once. Inkling 2 Mini looks at a designer's pieces with the vision tower its own
+//        checkpoint carries, walks a project and writes the port: one model, loaded once for a whole run.
+//  PIN:  ONE MODEL FOR EVERYTHING (the person's choice, 2026-12-03, as Adverb's). No second model is offered for the
+//        pictures: Inkling reads them itself. Ministral 3 8B (the vision model) and Qwen3-Coder-Next 48B (the coder)
+//        stay published on rao-studios and are not listed here.
+//  PIN:  EASY TO GROW. Another model, a smaller one for a smaller Mac, is one more spec here and a case in `ModelKind`;
+//        nothing else names a repository.
+//  PIN:  Pin and size from the Hub API (2026-12-03): the commit Craft and Adverb pin, so a copy either app downloaded is
+//        found on disk and never fetched twice (the model home is shared, ~/.rao/models). The size is the files
+//        ModelDownloader's patterns fetch (eight of them), the tower's 0.64 GB of `model.visual` tensors among them.
 
 import Foundation
 
 public enum ModelCatalog {
-    public static let vision = ModelSpec(
-        kind: .vision,
-        id: "rao-studios/Ministral-3-8B-Instruct-2512-mlx-8bit",
-        revision: "3d71052d4c126d816a5a73df75222ecee8de3036",
-        name: "Ministral 3 8B",
-        publisher: "Mistral AI · Rao Studios mirror",
-        modelType: "mistral3",
-        loader: .vlm,
-        downloadBytes: 10_410_000_000,
-        fileCount: 16,
-        minimumMemoryGB: 16,
-        contextWindow: 262_144,
-        quantization: "8-bit",
-        license: "Apache-2.0",
-        summary: "Reads a designer's pieces one at a time: layout, hierarchy, type character, colour roles, motifs. Pictures up to 1540 px."
-    )
-
-    public static let coder = ModelSpec(
-        kind: .coder,
-        id: "rao-studios/Qwen3-Coder-Next-REAP-48B-A3B-mlx-4bit",
-        revision: "9664f44f273d250ab2fb4450b3310473f2371732",
-        name: "Qwen3-Coder-Next 48B",
-        publisher: "Qwen · Rao Studios mirror",
-        modelType: "qwen3_next",
+    /// Thinking Machines Lab's Inkling-2-Mini: 26.4B parameters, 3.4B active (8 of 128 experts), its middle 12 of 24
+    /// layers read three times, a 1M-token context. Craft's mirror of `thinkingmachines/Inkling-2-Mini@ed40e7da`, the
+    /// shard byte for byte as published (NVFP4 and MXFP8 experts, BF16 elsewhere), without the multi-token-prediction
+    /// head. It loads as a language model (`inkling2_loop` is MLXLLM's) and reads a picture with Frigate's
+    /// `Inkling2OwnVision` over the weights already loaded.
+    public static let inkling2Mini = ModelSpec(
+        kind: .inkling,
+        id: "rao-studios/Inkling-2-Mini",
+        revision: "82141c1899c282ec91573f0a8dc5f2a07410d75b",
+        name: "Inkling 2 Mini",
+        publisher: "Thinking Machines Lab · Rao Studios mirror",
+        modelType: "inkling2_loop",
         loader: .llm,
-        downloadBytes: 27_496_309_660,
-        fileCount: 15,
-        minimumMemoryGB: 48,
-        contextWindow: 131_072,
-        quantization: "4-bit",
+        eyes: .ownTower,
+        downloadBytes: 19_552_330_598,
+        fileCount: 8,
+        minimumMemoryGB: 32,
+        contextWindow: 1_048_576,
+        quantization: "NVFP4 and MXFP8 experts",
         license: "Apache-2.0",
-        summary: "Walks a whole project into use cases, offers three agents it could become, and ports the chosen one to Swift, compiling and testing as it goes."
+        summary: "Looks at a designer's pieces one at a time with its own vision tower, walks a whole project into use cases, offers three agents it could become, and ports the chosen one to Swift, compiling and testing as it goes."
     )
 
-    /// Download order: the small one first, so the first card turns green early.
-    public static let all: [ModelSpec] = [vision, coder]
+    /// Every model Crafted offers, in download order: Inkling 2 Mini alone.
+    public static let all: [ModelSpec] = [inkling2Mini]
 
     public static func spec(_ kind: ModelKind) -> ModelSpec {
         switch kind {
-        case .vision: return vision
-        case .coder: return coder
+        case .inkling: return inkling2Mini
         }
     }
 
     public static var totalDownloadBytes: Int64 { all.reduce(0) { $0 + $1.downloadBytes } }
-    /// The Mac this needs: the coder's floor.
+    /// The Mac this needs: the largest floor in the catalog.
     public static var minimumMemoryGB: Int { all.map(\.minimumMemoryGB).max() ?? 0 }
 }

@@ -4,7 +4,7 @@
 //  OUT:  ForgeService (the app), crafted-check (the terminal).
 //  PIN:  DOWNLOAD IS ASSEMBLY. `export` re-assembles from the run's artefacts with the saved listing, re-runs the
 //        static gates and the build, then zips: editing the listing later and downloading again is the same path.
-//  PIN:  ONE RUN AT A TIME, because one model is resident at a time. The app's ForgeService refuses a second start.
+//  PIN:  ONE RUN AT A TIME, because a run holds the one model. The app's ForgeService refuses a second start.
 
 import CraftedCore
 import Foundation

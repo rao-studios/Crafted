@@ -4,7 +4,7 @@
 //  IN:   The Forge (CraftedForge), connected at boot by the runtime root with its model (live or scripted), the
 //        toolchain and the templates.
 //  OUT:  ForgeService+Center, Reducers/ForgeService.{Set,Start,Answer,Cancel,Export}, Ops/ForgeOps.
-//  PIN:  ONE RUN AT A TIME: one model fits in memory at a time. `Start` adopts a request only when no run is live and
+//  PIN:  ONE RUN AT A TIME: a run holds the one model. `Start` adopts a request only when no run is live and
 //        no start is pending; a second is refused (its ticket fails `busy`).
 //  PIN:  THE RUN'S EVENTS ARE THE STATE. A consumer Task per run (registered in `runs`) maps `ForgeRun.events` into
 //        state through `set`, coalescing progress to ten a second; the ForgeRun itself is a resident (`live`), reached

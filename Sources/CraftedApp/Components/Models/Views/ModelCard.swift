@@ -1,10 +1,10 @@
-//  WHAT: One of Crafted's two models, as a card: whether it is on this Mac, what it is and asks of the Mac, and
-//        Download, Cancel or Remove. Settings › Models shows it twice, and the onboarding's models step the same two.
+//  WHAT: Crafted's model, as a card: whether it is on this Mac, what it is and asks of the Mac, and Download, Cancel or
+//        Remove. Settings › Models shows it, and the onboarding's models step the same card.
 //  IN:   The model's status (ModelService), the download in flight, whether it is queued, this Mac's fit.
 //  OUT:  `.modelCardDownload`, `.modelCardCancel`, `.modelCardRemove` (a ModelKind each), routed by the page.
 //  PIN:  After Craft's VisionPanel and EmbeddingPanel: a status dot and word, a bar while it moves, the facts in a mono
 //        grid, the actions at the foot, Remove behind a confirmation.
-//  PIN:  REMOVE SAYS CRAFT SHARES THE COPY. The models live in ~/.rao/models, where Craft finds them too.
+//  PIN:  REMOVE SAYS THE COPY IS SHARED. The model lives in ~/.rao/models, where Craft and Adverb find it too.
 
 import CraftedCore
 import CraftedRuntime
@@ -25,7 +25,7 @@ struct ModelCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: .layer2) {
-            SectionLabel(spec.kind == .vision ? "Vision model" : "Coding model")
+            SectionLabel("On-device model")
             CraftCard {
                 VStack(alignment: .leading, spacing: .layer3) {
                     title
@@ -48,7 +48,7 @@ struct ModelCard: View {
             Button("Remove", role: .destructive) { remove() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Craft uses this same copy in ~/.rao/models: removing it removes it for Craft too. Crafted can't make agents until it is downloaded again (\(String(format: "%.1f GB", spec.sizeGB))).")
+            Text("Craft and Adverb use this same copy in ~/.rao/models: removing it removes it for them too. Crafted can't make agents until it is downloaded again (\(String(format: "%.1f GB", spec.sizeGB))).")
         }
     }
 
@@ -112,7 +112,7 @@ struct ModelCard: View {
                 Button(removing ? "Removing…" : "Remove…") { confirmingRemove = true }
                     .buttonStyle(.craftQuiet)
                     .disabled(removing)
-                    .help("Delete the model from this Mac (Craft's copy too)")
+                    .help("Delete the model from this Mac (Craft's and Adverb's copy too)")
             } else {
                 Button(status.bytesOnDisk > 0 ? "Resume download" : String(format: "Download (%.1f GB)", spec.sizeGB)) { downloadIt() }
                     .buttonStyle(CraftButtonStyle(kind: .prominent))

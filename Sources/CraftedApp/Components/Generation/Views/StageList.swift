@@ -128,17 +128,15 @@ struct RunFacts: View {
 
     private var modelLine: String? {
         switch run.model {
-        case .loading(let role)?: return "Loading the \(Self.name(role))…"
-        case .ready(let role, let seconds)?: return "The \(Self.name(role)) is in memory (loaded in \(CraftFormat.fine(seconds)))"
+        case .loading(let role)?: return "Loading \(Self.name(role))…"
+        case .ready(let role, let seconds)?: return "\(Self.name(role)) is in memory (loaded in \(CraftFormat.fine(seconds)))"
         case .released?: return "No model in memory"
         case nil: return nil
         }
     }
 
-    static func name(_ role: ForgeModelRole) -> String {
-        let spec = ModelCatalog.spec(role.kind)
-        return (role == .coder ? "coding model, " : "vision model, ") + spec.name
-    }
+    /// The model that serves `role`: Inkling 2 Mini for both.
+    static func name(_ role: ForgeModelRole) -> String { ModelCatalog.spec(role.kind).name }
 }
 
 /// What a generation from an earlier launch says of itself, when no run is live.

@@ -9,7 +9,7 @@ actor FakeCoder: ForgeModel {
 
     init(_ answer: @escaping @Sendable (ModelPrompt) -> String) { self.answer = answer }
 
-    func resident() async -> ForgeModelRole? { .coder }
+    func isResident(_ role: ForgeModelRole) async -> Bool { role == .coder }
     func prepare(_ role: ForgeModelRole) async throws {}
     func release() async {}
 

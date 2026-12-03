@@ -34,7 +34,6 @@ extension Onboarding {
             On(.modelCardDownload, ModelKind.self) { models.download([$0]) }
             On(.modelCardCancel, ModelKind.self) { _ in models.cancelDownload() }
             On(.modelCardRemove, ModelKind.self) { kind in Task { await models.remove(kind) } }
-            On(.modelsStepDownloadBoth) { models.downloadAll() }
             On(.roleStepChoose, CraftedRole.self) { preferences.set(.role($0)) }
         }
         .task { await appeared() }

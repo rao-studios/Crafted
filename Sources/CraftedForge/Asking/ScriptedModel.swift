@@ -1,4 +1,4 @@
-//  WHAT: A stand-in for both models that answers from a script: canned replies keyed by the ask's purpose and a
+//  WHAT: A stand-in for the model, in both roles, that answers from a script: canned replies keyed by the ask's purpose and a
 //        piece of its text. It drives the real pipeline, the real templates, the real builds and the real zip, so
 //        the whole flow is proven without loading a model (CRAFTED_MODELS=scripted, crafted-check --models scripted).
 //  IN:   Fixtures/scripts/<folder name>.json, picked by the dropped folder's name (`bind(source:)`):
@@ -83,7 +83,7 @@ public actor ScriptedModel: ForgeModel {
         spent = []
     }
 
-    public func resident() async -> ForgeModelRole? { current }
+    public func isResident(_ role: ForgeModelRole) async -> Bool { current == role }
 
     public func prepare(_ role: ForgeModelRole) async throws { current = role }
 

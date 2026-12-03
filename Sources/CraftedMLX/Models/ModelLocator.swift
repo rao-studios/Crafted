@@ -2,8 +2,8 @@
 //  IN:   ModelHome's lookup roots; Frigate's `HubDownloader.materializedSnapshot` (config, every weight shard named
 //        by the index, the tokenizer).
 //  OUT:  ModelService (the cards, the onboarding gate), the runtime's load.
-//  PIN:  ANY COMMIT. A complete copy is accepted whatever commit it was fetched at, so the copy Craft downloaded is
-//        used where it sits; the card says when it is not the pinned one.
+//  PIN:  ANY COMMIT. A complete copy is accepted whatever commit it was fetched at, so the copy Craft or Adverb
+//        downloaded is used where it sits; the card says when it is not the pinned one.
 //  PIN:  A FOLDER WITH `.incomplete` MARKERS IS NOT A MODEL. The Hub writes `<file>.<etag>.incomplete` under the
 //        snapshot's .cache while a file downloads and leaves it when a download stops; such a copy is mid-download.
 

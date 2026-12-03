@@ -24,9 +24,9 @@ struct EventLine {
             let rate = progress.tokensPerSecond.map { String(format: " · %.1f tok/s", $0) } ?? ""
             return "[progress] \(title(progress.stage))\(percent): \(progress.detail)" + (counts.isEmpty ? "" : " (\(counts))") + rate
         case .model(.loading(let role)):
-            return "[model] loading the \(role.rawValue) model"
+            return "[model] loading \(ModelCatalog.spec(role.kind).name) (\(role.rawValue))"
         case .model(.ready(let role, let seconds)):
-            return String(format: "[model] the %@ model is ready (%.1f s)", role.rawValue, seconds)
+            return String(format: "[model] %@ is ready (%@, %.1f s)", ModelCatalog.spec(role.kind).name, role.rawValue, seconds)
         case .model(.released):
             return "[model] released"
         case .finding(let finding):

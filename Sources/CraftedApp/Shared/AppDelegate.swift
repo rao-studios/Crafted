@@ -18,7 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         MainMenu.install()
         root.launch()
-        // Crafted works only with its two models on disk and a role chosen: the onboarding first, when either is missing.
+        // Crafted works only with its model on disk and a role chosen: the onboarding first, when either is missing.
         let root = root
         Task {
             await root.requireOnboarding()

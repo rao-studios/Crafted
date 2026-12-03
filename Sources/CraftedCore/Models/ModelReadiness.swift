@@ -1,24 +1,24 @@
-//  WHAT: Whether Crafted can open: both models on disk and a role chosen. Read from disk and the preferences
-//        store every time, never kept as a flag, so a model removed in Craft reopens the onboarding.
+//  WHAT: Whether Crafted can open: the model on disk and a role chosen. Read from disk and the preferences store every
+//        time, never kept as a flag, so a model removed in Craft or Adverb reopens the onboarding.
 //  IN:   The model service's disk read, PreferencesService's role.
 //  OUT:  The root's gate, the onboarding's Continue.
 
 import Foundation
 
 public struct ModelReadiness: Equatable, Sendable {
-    public enum Gap: String, Equatable, Sendable { case vision, coder, role }
+    public enum Gap: String, Equatable, Sendable { case model, role }
 
     public var gaps: [Gap]
 
     public init(gaps: [Gap]) { self.gaps = gaps }
 
     public var isReady: Bool { gaps.isEmpty }
-    public var modelsReady: Bool { !gaps.contains(.vision) && !gaps.contains(.coder) }
+    public var modelReady: Bool { !gaps.contains(.model) }
 
-    public static func evaluate(vision: Bool, coder: Bool, role: CraftedRole?) -> ModelReadiness {
+    /// `model`: every model the catalog lists is on disk.
+    public static func evaluate(model: Bool, role: CraftedRole?) -> ModelReadiness {
         var gaps: [Gap] = []
-        if !vision { gaps.append(.vision) }
-        if !coder { gaps.append(.coder) }
+        if !model { gaps.append(.model) }
         if role == nil { gaps.append(.role) }
         return ModelReadiness(gaps: gaps)
     }

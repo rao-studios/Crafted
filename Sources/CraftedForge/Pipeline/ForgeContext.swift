@@ -60,9 +60,9 @@ public final class ForgeContext: @unchecked Sendable {
 
     // MARK: Models
 
-    /// Makes `role` resident, saying so: the first load of the coder takes tens of seconds.
+    /// Makes `role` resident, saying so: the first load of the model takes tens of seconds.
     public func use(_ role: ForgeModelRole) async throws {
-        if await model.resident() == role { return }
+        if await model.isResident(role) { return }
         sink(.model(.loading(role)))
         let start = Date()
         try await model.prepare(role)

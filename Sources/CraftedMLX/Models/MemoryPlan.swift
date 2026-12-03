@@ -3,8 +3,8 @@
 //  IN:   DeviceProfile (sysctl, Metal's recommended working set, read without starting anything); the volume's
 //        free capacity.
 //  OUT:  ModelService (MachineFit for the cards' shortfall lines), MLXModelRuntime (the limits before a load).
-//  PIN:  ONE RESIDENT. The plan sizes for one model at a time: the coder's 27.5 GB of weights, its cache, and the
-//        rest of the Mac. Vision and coder are never resident together (ModelCatalog's note).
+//  PIN:  ONE MODEL. The plan sizes for the model a run holds: Inkling 2 Mini's 19.6 GB of weights (its vision tower
+//        among them), its cache, and the rest of the Mac.
 
 import CraftedCore
 import Foundation

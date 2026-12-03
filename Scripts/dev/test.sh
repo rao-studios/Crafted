@@ -2,7 +2,7 @@
 # WHAT: Build the tests, install mlx.metallib beside every test bundle, run them. No test loads a model.
 # PIN:  MLX-touching tests run out of .xctest bundles, each of which needs its own mlx.metallib beside its executable;
 #       `swift test` alone would abort on the first GPU op. Live-model tests stay gated behind CRAFTED_MLX_LIVE=1
-#       (the follow-up).
+#       (InklingLiveTests: Inkling 2 Mini from the shared home, an answer and a poster read by its own tower).
 # PIN:  A TEMPORARY HOME. Generations, the cache and the shelf go to a fresh CRAFTED_HOME; the preferences to a store
 #       of the suite's own, never the person's.
 #

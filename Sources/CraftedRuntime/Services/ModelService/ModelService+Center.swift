@@ -4,13 +4,13 @@ import Granite
 import GraniteAgents
 
 extension ModelService {
-    /// The two models' state and the service's events: one reducer per verb, `set` the only writer.
+    /// The model's state and the service's events: one reducer per verb, `set` the only writer.
     public struct Center: GraniteCenter {
         public init() {}
 
         /// PIN: never persisted (a `TransientState`): it mirrors the disk and is read again at launch.
         public struct State: TransientState {
-            /// Each model's card, in catalog order (vision, coder).
+            /// Each model's card, in catalog order (Inkling 2 Mini alone).
             public var statuses: [ModelStatus] = ModelCatalog.all.map { ModelStatus.missing($0.kind) }
             /// Nil until the first read.
             public var fit: MachineFit?
@@ -31,9 +31,8 @@ extension ModelService {
                 statuses.first { $0.kind == kind } ?? .missing(kind)
             }
 
-            public var visionReady: Bool { status(.vision).installed }
-            public var coderReady: Bool { status(.coder).installed }
-            public var bothReady: Bool { visionReady && coderReady }
+            /// Every model the catalog lists is on this Mac.
+            public var isReady: Bool { ModelCatalog.all.allSatisfy { status($0.kind).installed } }
             public var isDownloading: Bool { downloading != nil }
 
             /// Queued or downloading.
